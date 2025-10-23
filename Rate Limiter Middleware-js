@@ -1,0 +1,19 @@
+import express from "express";
+const app = express();
+const requests = {};
+const limit = 5;
+const windowMs = 10000;
+
+app.use((req, res, next) => {
+  const ip = req.ip;
+  if (!requests[ip]) requests[ip] = [];
+  const now = Date.now();
+  requests[ip] = requests[ip].filter(time => now - time < windowMs);
+  if (requests[ip].length >= limit) return res.status(429).send("Too many requests");
+  requests[ip].push(now);
+  next();
+});
+
+app.get("/", (req, res) => res.send("Welcome!"));
+
+app.listen(3006);
